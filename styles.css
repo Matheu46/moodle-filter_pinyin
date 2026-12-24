@@ -1,0 +1,42 @@
+/* Styles for filter_pinyin (Chinese Pinyin ruby annotations and tone coloring). */
+
+:root {
+    --filter-pinyin-tone-1: #c62828;
+    --filter-pinyin-tone-2: #b45309;
+    --filter-pinyin-tone-3: #15803d;
+    --filter-pinyin-tone-4: #1d4ed8;
+    --filter-pinyin-tone-5: #52525b;
+}
+
+ruby.filter-pinyin {
+    ruby-align: center;
+    ruby-position: over;
+}
+
+ruby.filter-pinyin .filter-pinyin-rt {
+    font-size: 0.65em;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    padding: 0 0.1em;
+}
+
+.filter-pinyin-tone-1 {
+    color: var(--filter-pinyin-tone-1);
+}
+
+.filter-pinyin-tone-2 {
+    color: var(--filter-pinyin-tone-2);
+}
+
+.filter-pinyin-tone-3 {
+    color: var(--filter-pinyin-tone-3);
+}
+
+.filter-pinyin-tone-4 {
+    color: var(--filter-pinyin-tone-4);
+}
+
+.filter-pinyin-tone-5 {
+    color: var(--filter-pinyin-tone-5);
+}

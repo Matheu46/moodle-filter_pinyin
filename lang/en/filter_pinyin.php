@@ -1,0 +1,40 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * English language strings for filter_pinyin.
+ *
+ * @package    filter_pinyin
+ * @copyright  2026 Matheus Mathias
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['customwordlist'] = 'Custom word list';
+$string['customwordlist_desc'] = 'Enter one word per line using the format <code>汉字|pinyin</code> or <code>汉字=pinyin</code> (for example, <code>你好|ni3 hao3</code> or <code>中文|zhōng wén</code>). Lines starting with <code>#</code> are ignored. Local course or activity entries override site entries for the same characters.';
+$string['enableinline'] = 'Enable inline markup';
+$string['enableinline_desc'] = 'Convert inline markup such as <code>{你好|ni3 hao3}</code> or <code>{你好|nǐ hǎo}</code> into HTML ruby annotations.';
+$string['filtername'] = 'Chinese Pinyin';
+$string['inheritdefault'] = 'Use site default';
+$string['localcustomwordlist'] = 'Additional word list';
+$string['localcustomwordlist_help'] = 'Add course or activity specific entries using one entry per line: <code>汉字|pinyin</code> or <code>汉字=pinyin</code>. Entries defined here override the site word list for the same characters.';
+$string['privacy:metadata'] = 'The Chinese Pinyin filter plugin does not store any personal data.';
+$string['tonecoloring'] = 'Tone coloring';
+$string['tonecoloring_both'] = 'Color both characters and Pinyin';
+$string['tonecoloring_desc'] = 'Apply distinct CSS tone colors (1st through 4th tone and neutral tone) to annotated Chinese text.';
+$string['tonecoloring_none'] = 'No tone colors';
+$string['tonecoloring_pinyin'] = 'Color Pinyin only';
