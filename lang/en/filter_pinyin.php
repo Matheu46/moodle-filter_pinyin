@@ -26,6 +26,16 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['customwordlist'] = 'Custom word list';
 $string['customwordlist_desc'] = 'Enter one word per line using the format <code>汉字|pinyin</code> or <code>汉字=pinyin</code> (for example, <code>你好|ni3 hao3</code> or <code>中文|zhōng wén</code>). Lines starting with <code>#</code> are ignored. Local course or activity entries override site entries for the same characters.';
+$string['dictionarymode'] = 'Automatic HSK dictionary';
+$string['dictionarymode_all'] = 'All dictionary words (HSK 1+)';
+$string['dictionarymode_desc'] = 'Automatically annotate Chinese words using the bundled offline HSK dictionary. Inline markup and custom word lists always take priority over dictionary entries.';
+$string['dictionarymode_hsk2'] = 'HSK 2 and above (skip HSK 1)';
+$string['dictionarymode_hsk3'] = 'HSK 3 and above (skip HSK 1–2)';
+$string['dictionarymode_hsk4'] = 'HSK 4 and above (skip HSK 1–3)';
+$string['dictionarymode_hsk5'] = 'HSK 5 and above (skip HSK 1–4)';
+$string['dictionarymode_hsk6'] = 'HSK 6 and above (skip HSK 1–5)';
+$string['dictionarymode_hsk7'] = 'HSK 7–9 only (skip HSK 1–6)';
+$string['dictionarymode_off'] = 'Disabled (inline & custom word lists only)';
 $string['disabled'] = 'Disabled';
 $string['displaymode'] = 'Display mode';
 $string['displaymode_always'] = 'Always show Pinyin';

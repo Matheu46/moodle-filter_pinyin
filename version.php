@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'filter_pinyin';
-$plugin->version   = 2026122400;
+$plugin->version   = 2026122500;
 $plugin->requires  = 2024100100; // Requires Moodle 4.5 or later.
-$plugin->maturity  = MATURITY_ALPHA;
-$plugin->release   = 'v0.1.0';
+$plugin->maturity  = MATURITY_BETA;
+$plugin->release   = 'v0.2.0';

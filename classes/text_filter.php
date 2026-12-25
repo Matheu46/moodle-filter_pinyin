@@ -59,6 +59,9 @@ class text_filter extends \core_filters\text_filter {
     /** @var string|null Cached display mode for this filter instance. */
     private ?string $displaymode = null;
 
+    /** @var string|null Cached dictionary mode for this filter instance. */
+    private ?string $dictionarymode = null;
+
     /** @var bool|null Cached student toggle enabled flag. */
     private ?bool $showtoggle = null;
 
@@ -96,9 +99,11 @@ class text_filter extends \core_filters\text_filter {
 
         $enableinline = $this->is_inline_enabled();
         $wordlist = $this->get_wordlist();
+        $minhsk = dictionary::get_min_hsk_level($this->get_dictionary_mode());
         $hasinlinecandidate = $enableinline && str_contains($text, '{') && str_contains($text, '|');
+        $hasdictcandidate = ($minhsk !== null) && (preg_match('/\p{Han}/u', $text) === 1);
 
-        if (!$hasinlinecandidate && empty($wordlist)) {
+        if (!$hasinlinecandidate && empty($wordlist) && !$hasdictcandidate) {
             return $text;
         }
 
@@ -164,6 +169,18 @@ class text_filter extends \core_filters\text_filter {
                     ) ?? $node;
                 });
             }
+        }
+
+        // Pass 3: Automatic local HSK dictionary (skips <ruby> tags generated in Pass 1 and Pass 2).
+        if ($hasdictcandidate) {
+            $text = $this->transform_text_nodes($text, static function (string $node) use (
+                $minhsk,
+                $tonecoloring,
+                $displaymode,
+                &$seen
+            ): string {
+                return dictionary::annotate_text($node, $minhsk, $tonecoloring, $displaymode, $seen);
+            });
         }
 
         return $text;
@@ -271,6 +288,33 @@ class text_filter extends \core_filters\text_filter {
         }
 
         return $this->displaymode;
+    }
+
+    /**
+     * Get the effective automatic dictionary mode (cascades site -> category -> course -> activity).
+     *
+     * @return string
+     */
+    private function get_dictionary_mode(): string {
+        if ($this->dictionarymode === null) {
+            $valid = dictionary::get_valid_modes();
+
+            $global = get_config('filter_pinyin', 'dictionarymode');
+            $effective = (is_string($global) && in_array($global, $valid, true))
+                ? $global
+                : dictionary::MODE_ALL;
+
+            foreach ($this->get_config_chain() as $config) {
+                $value = $config['dictionarymode'] ?? '';
+                if (is_string($value) && in_array($value, $valid, true)) {
+                    $effective = $value;
+                }
+            }
+
+            $this->dictionarymode = $effective;
+        }
+
+        return $this->dictionarymode;
     }
 
     /**

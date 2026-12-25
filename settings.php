@@ -32,6 +32,25 @@ if ($ADMIN->fulltree) {
         1
     ));
 
+    $dictoptions = [
+        \filter_pinyin\dictionary::MODE_OFF => get_string('dictionarymode_off', 'filter_pinyin'),
+        \filter_pinyin\dictionary::MODE_ALL => get_string('dictionarymode_all', 'filter_pinyin'),
+        \filter_pinyin\dictionary::MODE_HSK2 => get_string('dictionarymode_hsk2', 'filter_pinyin'),
+        \filter_pinyin\dictionary::MODE_HSK3 => get_string('dictionarymode_hsk3', 'filter_pinyin'),
+        \filter_pinyin\dictionary::MODE_HSK4 => get_string('dictionarymode_hsk4', 'filter_pinyin'),
+        \filter_pinyin\dictionary::MODE_HSK5 => get_string('dictionarymode_hsk5', 'filter_pinyin'),
+        \filter_pinyin\dictionary::MODE_HSK6 => get_string('dictionarymode_hsk6', 'filter_pinyin'),
+        \filter_pinyin\dictionary::MODE_HSK7 => get_string('dictionarymode_hsk7', 'filter_pinyin'),
+    ];
+
+    $settings->add(new admin_setting_configselect(
+        'filter_pinyin/dictionarymode',
+        get_string('dictionarymode', 'filter_pinyin'),
+        get_string('dictionarymode_desc', 'filter_pinyin'),
+        \filter_pinyin\dictionary::MODE_ALL,
+        $dictoptions
+    ));
+
     $displayoptions = [
         \filter_pinyin\pinyin_converter::DISPLAY_ALWAYS => get_string('displaymode_always', 'filter_pinyin'),
         \filter_pinyin\pinyin_converter::DISPLAY_HOVER => get_string('displaymode_hover', 'filter_pinyin'),

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<libraries>
+    <library>
+        <location>data/dictionary.json</location>
+        <name>Complete HSK Vocabulary</name>
+        <version>2025</version>
+        <license>MIT</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/drkameleon/complete-hsk-vocabulary</repository>
+    </library>
+</libraries>

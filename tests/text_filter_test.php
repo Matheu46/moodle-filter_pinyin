@@ -178,6 +178,7 @@ final class text_filter_test extends \advanced_testcase {
 
         $filter = new text_filter(\context_system::instance(), [
             'displaymode' => pinyin_converter::DISPLAY_FIRST,
+            'dictionarymode' => dictionary::MODE_OFF,
         ]);
 
         $output = $filter->filter('<p>你好，世界！再说一次：你好。</p>');
