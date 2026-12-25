@@ -32,6 +32,27 @@ if ($ADMIN->fulltree) {
         1
     ));
 
+    $displayoptions = [
+        \filter_pinyin\pinyin_converter::DISPLAY_ALWAYS => get_string('displaymode_always', 'filter_pinyin'),
+        \filter_pinyin\pinyin_converter::DISPLAY_HOVER => get_string('displaymode_hover', 'filter_pinyin'),
+        \filter_pinyin\pinyin_converter::DISPLAY_FIRST => get_string('displaymode_first', 'filter_pinyin'),
+    ];
+
+    $settings->add(new admin_setting_configselect(
+        'filter_pinyin/displaymode',
+        get_string('displaymode', 'filter_pinyin'),
+        get_string('displaymode_desc', 'filter_pinyin'),
+        \filter_pinyin\pinyin_converter::DISPLAY_ALWAYS,
+        $displayoptions
+    ));
+
+    $settings->add(new admin_setting_configcheckbox(
+        'filter_pinyin/showtoggle',
+        get_string('showtoggle', 'filter_pinyin'),
+        get_string('showtoggle_desc', 'filter_pinyin'),
+        1
+    ));
+
     $toneoptions = [
         \filter_pinyin\pinyin_converter::COLOR_BOTH => get_string('tonecoloring_both', 'filter_pinyin'),
         \filter_pinyin\pinyin_converter::COLOR_PINYIN => get_string('tonecoloring_pinyin', 'filter_pinyin'),

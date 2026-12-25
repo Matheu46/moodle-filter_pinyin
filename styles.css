@@ -1,4 +1,4 @@
-/* Styles for filter_pinyin (Chinese Pinyin ruby annotations and tone coloring). */
+/* Styles for filter_pinyin (Chinese Pinyin ruby annotations, tone colors, display modes, and reader toolbar). */
 
 :root {
     --filter-pinyin-tone-1: #c62828;
@@ -6,6 +6,39 @@
     --filter-pinyin-tone-3: #15803d;
     --filter-pinyin-tone-4: #1d4ed8;
     --filter-pinyin-tone-5: #52525b;
+    --filter-pinyin-toolbar-bg: #fff;
+    --filter-pinyin-toolbar-border: rgba(0, 0, 0, 0.15);
+    --filter-pinyin-toolbar-text: #1f2937;
+    --filter-pinyin-toolbar-active-bg: #1d4ed8;
+    --filter-pinyin-toolbar-active-text: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --filter-pinyin-tone-1: #f87171;
+        --filter-pinyin-tone-2: #fbbf24;
+        --filter-pinyin-tone-3: #4ade80;
+        --filter-pinyin-tone-4: #60a5fa;
+        --filter-pinyin-tone-5: #a1a1aa;
+        --filter-pinyin-toolbar-bg: #1f2937;
+        --filter-pinyin-toolbar-border: rgba(255, 255, 255, 0.18);
+        --filter-pinyin-toolbar-text: #f3f4f6;
+        --filter-pinyin-toolbar-active-bg: #3b82f6;
+        --filter-pinyin-toolbar-active-text: #fff;
+    }
+}
+
+[data-bs-theme="dark"] {
+    --filter-pinyin-tone-1: #f87171;
+    --filter-pinyin-tone-2: #fbbf24;
+    --filter-pinyin-tone-3: #4ade80;
+    --filter-pinyin-tone-4: #60a5fa;
+    --filter-pinyin-tone-5: #a1a1aa;
+    --filter-pinyin-toolbar-bg: #1f2937;
+    --filter-pinyin-toolbar-border: rgba(255, 255, 255, 0.18);
+    --filter-pinyin-toolbar-text: #f3f4f6;
+    --filter-pinyin-toolbar-active-bg: #3b82f6;
+    --filter-pinyin-toolbar-active-text: #fff;
 }
 
 ruby.filter-pinyin {
@@ -39,4 +72,93 @@ ruby.filter-pinyin .filter-pinyin-rt {
 
 .filter-pinyin-tone-5 {
     color: var(--filter-pinyin-tone-5);
+}
+
+/* Hover / focus / tap display mode. */
+ruby.filter-pinyin-hover {
+    cursor: help;
+    border-radius: 2px;
+}
+
+ruby.filter-pinyin-hover .filter-pinyin-rb {
+    text-decoration: underline dotted currentcolor;
+    text-underline-offset: 2px;
+}
+
+ruby.filter-pinyin-hover .filter-pinyin-rt {
+    opacity: 0;
+    transition: opacity 0.15s ease-in-out;
+}
+
+ruby.filter-pinyin-hover:hover .filter-pinyin-rt,
+ruby.filter-pinyin-hover:focus .filter-pinyin-rt,
+ruby.filter-pinyin-hover:focus-within .filter-pinyin-rt,
+ruby.filter-pinyin-hover.is-revealed .filter-pinyin-rt {
+    opacity: 1;
+}
+
+ruby.filter-pinyin-hover:focus-visible {
+    outline: 2px solid var(--filter-pinyin-tone-4);
+    outline-offset: 2px;
+}
+
+/* Reader toggle states applied on documentElement. */
+html.filter-pinyin-hide-rt ruby.filter-pinyin .filter-pinyin-rt {
+    visibility: hidden;
+    opacity: 0;
+}
+
+html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-1,
+html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-2,
+html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-3,
+html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-4,
+html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-5 {
+    color: inherit;
+}
+
+/* Floating reader toggle toolbar. */
+.filter-pinyin-toolbar {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1030;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background-color: var(--filter-pinyin-toolbar-bg);
+    border: 1px solid var(--filter-pinyin-toolbar-border);
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.filter-pinyin-toggle-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    background: transparent;
+    color: var(--filter-pinyin-toolbar-text);
+    transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+}
+
+.filter-pinyin-toggle-btn[aria-pressed="true"] {
+    background-color: var(--filter-pinyin-toolbar-active-bg);
+    color: var(--filter-pinyin-toolbar-active-text);
+}
+
+.filter-pinyin-toggle-btn:focus-visible {
+    outline: 2px solid var(--filter-pinyin-toolbar-active-bg);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ruby.filter-pinyin-hover .filter-pinyin-rt,
+    .filter-pinyin-toggle-btn {
+        transition: none;
+    }
 }

@@ -36,6 +36,35 @@ class pinyin_filter_local_settings_form extends filter_local_settings_form {
      * @param MoodleQuickForm $mform The form instance.
      */
     protected function definition_inner($mform) {
+        $displayoptions = [
+            '' => get_string('inheritdefault', 'filter_pinyin'),
+            \filter_pinyin\pinyin_converter::DISPLAY_ALWAYS => get_string('displaymode_always', 'filter_pinyin'),
+            \filter_pinyin\pinyin_converter::DISPLAY_HOVER => get_string('displaymode_hover', 'filter_pinyin'),
+            \filter_pinyin\pinyin_converter::DISPLAY_FIRST => get_string('displaymode_first', 'filter_pinyin'),
+        ];
+
+        $mform->addElement(
+            'select',
+            'displaymode',
+            get_string('displaymode', 'filter_pinyin'),
+            $displayoptions
+        );
+        $mform->setType('displaymode', PARAM_ALPHA);
+
+        $toggleoptions = [
+            '' => get_string('inheritdefault', 'filter_pinyin'),
+            '1' => get_string('enabled', 'filter_pinyin'),
+            '0' => get_string('disabled', 'filter_pinyin'),
+        ];
+
+        $mform->addElement(
+            'select',
+            'showtoggle',
+            get_string('showtoggle', 'filter_pinyin'),
+            $toggleoptions
+        );
+        $mform->setType('showtoggle', PARAM_ALPHANUM);
+
         $toneoptions = [
             '' => get_string('inheritdefault', 'filter_pinyin'),
             \filter_pinyin\pinyin_converter::COLOR_BOTH => get_string('tonecoloring_both', 'filter_pinyin'),

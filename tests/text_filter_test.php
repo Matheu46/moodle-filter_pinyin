@@ -44,7 +44,7 @@ final class text_filter_test extends \advanced_testcase {
         $filter = new text_filter(\context_system::instance(), []);
         $output = $filter->filter('<p>Olá {你好|ni3 hao3}!</p>');
 
-        $this->assertStringContainsString('<ruby class="filter-pinyin" lang="zh">', $output);
+        $this->assertStringContainsString('<ruby class="filter-pinyin" lang="zh" data-filter-pinyin="1"', $output);
         $this->assertStringContainsString('<span class="filter-pinyin-rb filter-pinyin-tone-3">你</span>', $output);
         $this->assertStringContainsString('<rt class="filter-pinyin-rt filter-pinyin-tone-3">nǐ</rt>', $output);
         $this->assertStringContainsString('<span class="filter-pinyin-rb filter-pinyin-tone-3">好</span>', $output);
@@ -151,5 +151,37 @@ final class text_filter_test extends \advanced_testcase {
 
         $this->assertStringContainsString('<span class="filter-pinyin-rb filter-pinyin-tone-5">生</span>', $overridden);
         $this->assertStringContainsString('<rt class="filter-pinyin-rt filter-pinyin-tone-5">sheng</rt>', $overridden);
+    }
+
+    /**
+     * Test hover display mode adds hover class, data attribute, and keyboard tabindex.
+     */
+    public function test_display_mode_hover(): void {
+        $this->resetAfterTest(true);
+
+        $filter = new text_filter(\context_system::instance(), [
+            'displaymode' => pinyin_converter::DISPLAY_HOVER,
+        ]);
+
+        $output = $filter->filter('<p>{你好|ni3 hao3}</p>');
+        $this->assertStringContainsString('class="filter-pinyin filter-pinyin-hover"', $output);
+        $this->assertStringContainsString('data-filter-pinyin-hover="1"', $output);
+        $this->assertStringContainsString('tabindex="0"', $output);
+    }
+
+    /**
+     * Test first-occurrence-only display mode annotates each word only once per text block.
+     */
+    public function test_display_mode_first_occurrence(): void {
+        $this->resetAfterTest(true);
+        set_config('customwordlist', '你好|ni3 hao3', 'filter_pinyin');
+
+        $filter = new text_filter(\context_system::instance(), [
+            'displaymode' => pinyin_converter::DISPLAY_FIRST,
+        ]);
+
+        $output = $filter->filter('<p>你好，世界！再说一次：你好。</p>');
+        $this->assertSame(1, substr_count($output, '<ruby'));
+        $this->assertStringContainsString('再说一次：你好。', $output);
     }
 }

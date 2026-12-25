@@ -56,11 +56,31 @@ class text_filter extends \core_filters\text_filter {
     /** @var string|null Cached tone coloring mode for this filter instance. */
     private ?string $tonecoloring = null;
 
+    /** @var string|null Cached display mode for this filter instance. */
+    private ?string $displaymode = null;
+
+    /** @var bool|null Cached student toggle enabled flag. */
+    private ?bool $showtoggle = null;
+
     /** @var bool|null Cached inline markup enabled flag. */
     private ?bool $enableinline = null;
 
     /** @var array<int, array<string, string>>|null Cached ordered config chain (ancestors + local). */
     private ?array $configchain = null;
+
+    /**
+     * Setup page requirements (AMD toggle and touch-hover helper).
+     *
+     * @param \moodle_page $page The page being prepared.
+     * @param \core\context $context The current context.
+     */
+    public function setup($page, $context) {
+        if ($page->requires->should_create_one_time_item_now('filter_pinyin_setup')) {
+            $page->requires->js_call_amd('filter_pinyin/toggle', 'init', [
+                'showtoggle' => $this->is_toggle_enabled(),
+            ]);
+        }
+    }
 
     /**
      * Filter the given text, adding Pinyin ruby annotations.
@@ -83,22 +103,34 @@ class text_filter extends \core_filters\text_filter {
         }
 
         $tonecoloring = $this->get_tone_coloring();
+        $displaymode = $this->get_display_mode();
+        $seen = [];
 
         // Pass 1: Process explicit inline markup {汉字|pinyin}.
         if ($hasinlinecandidate) {
-            $text = $this->transform_text_nodes($text, static function (string $node) use ($tonecoloring): string {
+            $text = $this->transform_text_nodes($text, static function (string $node) use (
+                $tonecoloring,
+                $displaymode,
+                &$seen
+            ): string {
                 if (!str_contains($node, '{')) {
                     return $node;
                 }
                 return preg_replace_callback(
                     self::INLINE_PATTERN,
-                    static function (array $matches) use ($tonecoloring): string {
+                    static function (array $matches) use ($tonecoloring, $displaymode, &$seen): string {
                         $hanzi = trim($matches[1]);
                         $reading = trim($matches[2]);
                         if ($hanzi === '' || $reading === '') {
                             return $matches[0];
                         }
-                        return pinyin_converter::render_ruby($hanzi, $reading, $tonecoloring);
+                        if ($displaymode === pinyin_converter::DISPLAY_FIRST) {
+                            if (isset($seen[$hanzi])) {
+                                return s($hanzi);
+                            }
+                            $seen[$hanzi] = true;
+                        }
+                        return pinyin_converter::render_ruby($hanzi, $reading, $tonecoloring, $displaymode);
                     },
                     $node
                 ) ?? $node;
@@ -112,13 +144,21 @@ class text_filter extends \core_filters\text_filter {
                 $text = $this->transform_text_nodes($text, static function (string $node) use (
                     $regex,
                     $wordlist,
-                    $tonecoloring
+                    $tonecoloring,
+                    $displaymode,
+                    &$seen
                 ): string {
                     return preg_replace_callback(
                         $regex,
-                        static function (array $matches) use ($wordlist, $tonecoloring): string {
+                        static function (array $matches) use ($wordlist, $tonecoloring, $displaymode, &$seen): string {
                             $hanzi = $matches[0];
-                            return pinyin_converter::render_ruby($hanzi, $wordlist[$hanzi], $tonecoloring);
+                            if ($displaymode === pinyin_converter::DISPLAY_FIRST) {
+                                if (isset($seen[$hanzi])) {
+                                    return s($hanzi);
+                                }
+                                $seen[$hanzi] = true;
+                            }
+                            return pinyin_converter::render_ruby($hanzi, $wordlist[$hanzi], $tonecoloring, $displaymode);
                         },
                         $node
                     ) ?? $node;
@@ -200,6 +240,60 @@ class text_filter extends \core_filters\text_filter {
         }
 
         return $this->tonecoloring;
+    }
+
+    /**
+     * Get the effective display mode (cascades site -> category -> course -> activity).
+     *
+     * @return string
+     */
+    private function get_display_mode(): string {
+        if ($this->displaymode === null) {
+            $valid = [
+                pinyin_converter::DISPLAY_ALWAYS,
+                pinyin_converter::DISPLAY_HOVER,
+                pinyin_converter::DISPLAY_FIRST,
+            ];
+
+            $global = get_config('filter_pinyin', 'displaymode');
+            $effective = (is_string($global) && in_array($global, $valid, true))
+                ? $global
+                : pinyin_converter::DISPLAY_ALWAYS;
+
+            foreach ($this->get_config_chain() as $config) {
+                $value = $config['displaymode'] ?? '';
+                if (is_string($value) && in_array($value, $valid, true)) {
+                    $effective = $value;
+                }
+            }
+
+            $this->displaymode = $effective;
+        }
+
+        return $this->displaymode;
+    }
+
+    /**
+     * Check whether the floating student toggle toolbar is enabled (cascades site -> category -> course -> activity).
+     *
+     * @return bool
+     */
+    private function is_toggle_enabled(): bool {
+        if ($this->showtoggle === null) {
+            $global = get_config('filter_pinyin', 'showtoggle');
+            $effective = ($global === false) ? true : (bool) $global;
+
+            foreach ($this->get_config_chain() as $config) {
+                $value = $config['showtoggle'] ?? '';
+                if ($value === '1' || $value === '0') {
+                    $effective = ($value === '1');
+                }
+            }
+
+            $this->showtoggle = $effective;
+        }
+
+        return $this->showtoggle;
     }
 
     /**

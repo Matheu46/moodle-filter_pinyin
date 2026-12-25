@@ -41,6 +41,15 @@ class pinyin_converter {
     /** @var string Tone coloring mode: no tone colors. */
     public const COLOR_NONE = 'none';
 
+    /** @var string Display mode: always show Pinyin above characters. */
+    public const DISPLAY_ALWAYS = 'always';
+
+    /** @var string Display mode: show Pinyin only on hover/focus/tap. */
+    public const DISPLAY_HOVER = 'hover';
+
+    /** @var string Display mode: show Pinyin only on the first occurrence per text block. */
+    public const DISPLAY_FIRST = 'first';
+
     /** @var array<string, array<int, string>> Mapping of plain vowels to tone-marked vowels (tones 1-4). */
     private const VOWEL_TONES = [
         'a' => [1 => 'ā', 2 => 'á', 3 => 'ǎ', 4 => 'à'],
@@ -156,12 +165,14 @@ class pinyin_converter {
      * @param string $hanzi Chinese characters (base text).
      * @param string $reading Pinyin reading (numbered or tone-marked).
      * @param string $tonecoloring One of COLOR_BOTH, COLOR_PINYIN, or COLOR_NONE.
+     * @param string $displaymode One of DISPLAY_ALWAYS, DISPLAY_HOVER, or DISPLAY_FIRST.
      * @return string Safe HTML5 ruby string.
      */
     public static function render_ruby(
         string $hanzi,
         string $reading,
-        string $tonecoloring = self::COLOR_BOTH
+        string $tonecoloring = self::COLOR_BOTH,
+        string $displaymode = self::DISPLAY_ALWAYS
     ): string {
         $syllables = self::parse_reading($reading);
         if (empty($syllables)) {
@@ -218,7 +229,17 @@ class pinyin_converter {
                 . '<rp>)</rp>';
         }
 
-        return '<ruby class="filter-pinyin" lang="zh">' . $inner . '</ruby>';
+        $ishover = ($displaymode === self::DISPLAY_HOVER);
+        $rubyclass = 'filter-pinyin' . ($ishover ? ' filter-pinyin-hover' : '');
+        $attrs = ' class="' . $rubyclass . '" lang="zh" data-filter-pinyin="1"';
+        if ($colorhanzi || $colorpinyin) {
+            $attrs .= ' data-filter-pinyin-colored="1"';
+        }
+        if ($ishover) {
+            $attrs .= ' data-filter-pinyin-hover="1" tabindex="0"';
+        }
+
+        return '<ruby' . $attrs . '>' . $inner . '</ruby>';
     }
 
     /**
