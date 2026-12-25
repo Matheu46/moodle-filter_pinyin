@@ -79,9 +79,9 @@ class wordlist_parser {
     /**
      * Merge site and local word lists (local overrides site) and sort longest keys first.
      *
-     * @param array<string, string> $siteentries Site-level word list entries.
-     * @param array<string, string> $localentries Local context word list entries.
-     * @return array<string, string> Merged entries sorted by character length descending.
+     * @param array $siteentries Site-level word list entries.
+     * @param array $localentries Local context word list entries.
+     * @return array Merged entries sorted by character length descending.
      */
     public static function merge_and_sort(array $siteentries, array $localentries): array {
         $merged = array_merge($siteentries, $localentries);

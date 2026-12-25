@@ -33,6 +33,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @package    filter_pinyin
  * @copyright  2026 Matheus Mathias
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \filter_pinyin\pinyin_converter
+ * @covers     \filter_pinyin\wordlist_parser
  */
 #[CoversClass(pinyin_converter::class)]
 #[CoversClass(wordlist_parser::class)]
@@ -40,6 +42,7 @@ final class pinyin_converter_test extends \basic_testcase {
     /**
      * Test numbered Pinyin conversion and standard vowel priority rules.
      *
+     * @dataProvider syllable_provider
      * @param string $input Raw syllable input.
      * @param string $expectedtext Expected diacritic Pinyin output.
      * @param int $expectedtone Expected tone number (1-5).

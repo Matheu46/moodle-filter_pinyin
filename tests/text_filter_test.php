@@ -32,6 +32,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @package    filter_pinyin
  * @copyright  2026 Matheus Mathias
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \filter_pinyin\text_filter
  */
 #[CoversClass(text_filter::class)]
 final class text_filter_test extends \advanced_testcase {

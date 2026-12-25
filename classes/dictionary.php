@@ -136,7 +136,7 @@ class dictionary {
      * @param int $minhsk Minimum HSK level to annotate (1-7).
      * @param string $tonecoloring Tone coloring mode.
      * @param string $displaymode Display mode (always, hover, first).
-     * @param array<string, bool> $seen Words already annotated in the current text block (for first-occurrence mode).
+     * @param array $seen Words already annotated in the current text block (for first-occurrence mode).
      * @return string Annotated HTML fragment.
      */
     public static function annotate_text(

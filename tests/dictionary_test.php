@@ -32,6 +32,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @package    filter_pinyin
  * @copyright  2026 Matheus Mathias
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \filter_pinyin\dictionary
  */
 #[CoversClass(dictionary::class)]
 final class dictionary_test extends \advanced_testcase {
