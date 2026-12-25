@@ -1,23 +1,19 @@
 # Moodle plugin: filter_pinyin
 
-## v0.2.0 (2026-12-25)
+## v1.0.0 (2026-12-25)
+
+Initial public release for the Moodle Plugins Directory.
 
 ### Features
-- Added bundled offline HSK dictionary (18,091 Simplified and Traditional entries, HSK 1–7+) with forward maximum-matching segmentation and MUC application caching (`db/caches.php`).
-- Added HSK level filtering (`off`, `all`, `hsk2` through `hsk7`) configurable globally and locally per category, course, or activity.
-- Added display modes: always visible (`always`), hover/focus/tap (`hover`), and first occurrence only (`first`).
-- Added optional floating reader toggle bar (`filter_pinyin/toggle` AMD module) to show/hide Pinyin and tone colors with `localStorage` persistence.
-- Added dark mode tone color palette (`prefers-color-scheme: dark` and `[data-bs-theme="dark"]`), keyboard focus indicators, and `prefers-reduced-motion` support.
-- Added cascading local configuration inheritance (`site -> category -> course -> activity`) with request-level caching.
+- **Automatic Offline HSK Dictionary**: Bundled dictionary with 18,091 Simplified and Traditional Chinese entries (HSK 1–7+), forward maximum-matching segmentation, and Moodle MUC application caching (`db/caches.php`).
+- **HSK Level Filtering**: Annotate all dictionary words (`all`), restrict to higher levels (`hsk2` through `hsk7`), or disable automatic lookup (`off`).
+- **Inline Markup**: Explicit `{hanzi|pinyin}` syntax supporting both tone-marked (`{你好|nǐ hǎo}`) and numbered Pinyin (`{你好|ni3 hao3}`, `{中国|zhong1guo2}`, `{绿|lv4}`, `{女|nu:3}`, `{吗|ma5}`) with standard vowel priority rules.
+- **Custom Word Lists with Cascading Inheritance**: Supports `|` and `=` entry formats with longest-match sorting and full cascading inheritance (`Inline markup` → `Activity` → `Course` → `Category` → `Site` → `HSK Dictionary`) cached at request level.
+- **Tone Coloring & Accessibility**: Distinct CSS tone colors (tones 1–4 and neutral) for both characters and Pinyin, Pinyin only, or disabled; light and dark mode palettes (`prefers-color-scheme: dark` and `[data-bs-theme="dark"]`), keyboard focus indicators, and `prefers-reduced-motion` support.
+- **Display Modes**: Always visible (`always`), reveal on hover/focus/tap (`hover`), and first occurrence only (`first`).
+- **Reader Toggle Bar**: Optional floating toolbar (`filter_pinyin/toggle` AMD module) to toggle Pinyin and tone colors using browser `localStorage`, with configurable positioning (`bottom-left` default, `bottom-right`, `bottom-center`, `top-left`, `top-right`) cascading by context.
 
-### Packaging & Documentation
-- Added `README.md`, `CHANGES.md`, `LICENSE`, `composer.json`, `thirdpartylibs.xml`, and GitHub Actions Moodle Plugin CI workflow.
-
-## v0.1.0 (2026-12-24)
-
-### Initial Release
-- Inline `{hanzi|pinyin}` markup parser with numbered-to-diacritic Pinyin conversion and standard vowel priority rules.
-- Tone detection (1–4 and neutral) and per-character HTML5 `<ruby>` rendering with tone color classes.
-- Custom word list support (`|` and `=` formats) with longest-match sorting.
-- HTML-safe text-node processing protecting tags, attributes, `<code>`, `<pre>`, `<script>`, `<style>`, `<textarea>`, and existing `<ruby>` blocks.
-- English (`en`) and Privacy API `null_provider`.
+### Security, Privacy & Quality
+- HTML-safe text-node processing protecting attributes and nested `<script>`, `<style>`, `<code>`, `<pre>`, `<textarea>`, and existing `<ruby>` blocks with exact closing tag backreferences.
+- Privacy API `null_provider` implementation (no personal data stored on the server).
+- Third-party attribution (`thirdpartylibs.xml`), Composer packaging (`composer.json`), GPL v3 license, and GitHub Actions CI covering Moodle 4.5 and `main` on PostgreSQL and MariaDB.
