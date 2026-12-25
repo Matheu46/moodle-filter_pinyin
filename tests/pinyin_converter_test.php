@@ -24,9 +24,6 @@
 
 namespace filter_pinyin;
 
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
-
 /**
  * Tests for Pinyin conversion, tone detection, and word list parsing.
  *
@@ -36,8 +33,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @covers     \filter_pinyin\pinyin_converter
  * @covers     \filter_pinyin\wordlist_parser
  */
-#[CoversClass(pinyin_converter::class)]
-#[CoversClass(wordlist_parser::class)]
 final class pinyin_converter_test extends \basic_testcase {
     /**
      * Test numbered Pinyin conversion and standard vowel priority rules.
@@ -47,7 +42,6 @@ final class pinyin_converter_test extends \basic_testcase {
      * @param string $expectedtext Expected diacritic Pinyin output.
      * @param int $expectedtone Expected tone number (1-5).
      */
-    #[DataProvider('syllable_provider')]
     public function test_convert_syllable(string $input, string $expectedtext, int $expectedtone): void {
         $result = pinyin_converter::convert_syllable($input);
         $this->assertSame($expectedtext, $result['text']);

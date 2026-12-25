@@ -24,8 +24,6 @@
 
 namespace filter_pinyin;
 
-use PHPUnit\Framework\Attributes\CoversClass;
-
 /**
  * Integration tests for the Chinese Pinyin text filter.
  *
@@ -34,7 +32,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \filter_pinyin\text_filter
  */
-#[CoversClass(text_filter::class)]
 final class text_filter_test extends \advanced_testcase {
     /**
      * Test inline markup conversion with numbered and diacritic Pinyin.

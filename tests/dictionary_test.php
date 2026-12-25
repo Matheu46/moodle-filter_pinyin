@@ -24,8 +24,6 @@
 
 namespace filter_pinyin;
 
-use PHPUnit\Framework\Attributes\CoversClass;
-
 /**
  * Tests for the local offline HSK dictionary and segmentation.
  *
@@ -34,7 +32,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \filter_pinyin\dictionary
  */
-#[CoversClass(dictionary::class)]
 final class dictionary_test extends \advanced_testcase {
     /**
      * Test that the bundled dictionary loads with both Simplified and Traditional entries.
