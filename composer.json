@@ -1,0 +1,32 @@
+{
+    "name": "matheu46/moodle-filter_pinyin",
+    "description": "Moodle text filter that adds HTML5 ruby Pinyin annotations with tone coloring, display modes, and an offline HSK dictionary for Simplified and Traditional Chinese.",
+    "type": "moodle-filter",
+    "license": "GPL-3.0-or-later",
+    "homepage": "https://github.com/Matheu46/moodle-filter_pinyin",
+    "keywords": [
+        "moodle",
+        "moodle-filter",
+        "chinese",
+        "pinyin",
+        "ruby",
+        "hsk",
+        "mandarin"
+    ],
+    "authors": [
+        {
+            "name": "Matheus Mathias",
+            "homepage": "https://github.com/Matheu46"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/Matheu46/moodle-filter_pinyin/issues",
+        "source": "https://github.com/Matheu46/moodle-filter_pinyin"
+    },
+    "require": {
+        "composer/installers": "^1.0 || ^2.0"
+    },
+    "extra": {
+        "installer-name": "pinyin"
+    }
+}
