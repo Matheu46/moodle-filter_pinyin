@@ -62,25 +62,38 @@ class text_filter extends \core_filters\text_filter {
     /** @var string|null Cached dictionary mode for this filter instance. */
     private ?string $dictionarymode = null;
 
-    /** @var bool|null Cached student toggle enabled flag. */
-    private ?bool $showtoggle = null;
-
     /** @var bool|null Cached inline markup enabled flag. */
     private ?bool $enableinline = null;
 
     /** @var array<int, array<string, string>>|null Cached ordered config chain (ancestors + local). */
     private ?array $configchain = null;
 
+    /** @var string[] Valid reader toggle toolbar positions. */
+    public const TOGGLE_POSITIONS = [
+        'bottom-left',
+        'bottom-right',
+        'bottom-center',
+        'top-left',
+        'top-right',
+    ];
+
     /**
      * Setup page requirements (AMD toggle and touch-hover helper).
      *
+     * Resolves toggle settings against $page->context (rather than $this->context), because Moodle
+     * frequently invokes setup() first for context_system when rendering navbar or header strings
+     * before reaching the course or activity content.
+     *
      * @param \moodle_page $page The page being prepared.
-     * @param \core\context $context The current context.
+     * @param \core\context $context The current filter context.
      */
     public function setup($page, $context) {
         if ($page->requires->should_create_one_time_item_now('filter_pinyin_setup')) {
+            $targetcontext = $page->context ?? $context;
+            $chain = $this->get_config_chain_for_context($targetcontext);
             $page->requires->js_call_amd('filter_pinyin/toggle', 'init', [
-                'showtoggle' => $this->is_toggle_enabled(),
+                $this->resolve_toggle_enabled($chain),
+                $this->resolve_toggle_position($chain),
             ]);
         }
     }
@@ -318,26 +331,45 @@ class text_filter extends \core_filters\text_filter {
     }
 
     /**
-     * Check whether the floating student toggle toolbar is enabled (cascades site -> category -> course -> activity).
+     * Resolve whether the floating student toggle toolbar is enabled for a given config chain.
      *
+     * @param array $chain Ordered config chain (highest ancestor to target context).
      * @return bool
      */
-    private function is_toggle_enabled(): bool {
-        if ($this->showtoggle === null) {
-            $global = get_config('filter_pinyin', 'showtoggle');
-            $effective = ($global === false) ? true : (bool) $global;
+    private function resolve_toggle_enabled(array $chain): bool {
+        $global = get_config('filter_pinyin', 'showtoggle');
+        $effective = ($global === false) ? true : (bool) $global;
 
-            foreach ($this->get_config_chain() as $config) {
-                $value = $config['showtoggle'] ?? '';
-                if ($value === '1' || $value === '0') {
-                    $effective = ($value === '1');
-                }
+        foreach ($chain as $config) {
+            $value = $config['showtoggle'] ?? '';
+            if ($value === '1' || $value === '0') {
+                $effective = ($value === '1');
             }
-
-            $this->showtoggle = $effective;
         }
 
-        return $this->showtoggle;
+        return $effective;
+    }
+
+    /**
+     * Resolve the effective reader toggle toolbar position for a given config chain.
+     *
+     * @param array $chain Ordered config chain (highest ancestor to target context).
+     * @return string
+     */
+    private function resolve_toggle_position(array $chain): string {
+        $global = get_config('filter_pinyin', 'toggleposition');
+        $effective = (is_string($global) && in_array($global, self::TOGGLE_POSITIONS, true))
+            ? $global
+            : 'bottom-left';
+
+        foreach ($chain as $config) {
+            $value = $config['toggleposition'] ?? '';
+            if (is_string($value) && in_array($value, self::TOGGLE_POSITIONS, true)) {
+                $effective = $value;
+            }
+        }
+
+        return $effective;
     }
 
     /**
@@ -370,36 +402,65 @@ class text_filter extends \core_filters\text_filter {
      * so course-level filter settings are not automatically passed into activity (module) contexts.
      * This method resolves parent contexts with request-level caching.
      *
-     * @return array<int, array<string, string>> Ordered list of config maps from highest ancestor to current context.
+     * @return array Ordered list of config maps from highest ancestor to current context.
      */
     private function get_config_chain(): array {
         if ($this->configchain !== null) {
             return $this->configchain;
         }
 
-        $chain = [];
-        $parentids = array_values(array_filter(
-            $this->context->get_parent_context_ids(),
-            static fn(int $id): bool => $id !== SYSCONTEXTID
-        ));
-
-        if (!empty($parentids)) {
-            // Order top-down (category -> course) so deeper contexts override higher ones.
-            $parentids = array_reverse($parentids);
-            $parentconfigs = $this->load_parent_configs($parentids);
-            foreach ($parentids as $ctxid) {
-                if (!empty($parentconfigs[$ctxid])) {
-                    $chain[] = $parentconfigs[$ctxid];
-                }
-            }
-        }
-
+        $chain = $this->load_ordered_configs($this->context->get_parent_context_ids());
         if (!empty($this->localconfig)) {
             $chain[] = $this->localconfig;
         }
 
         $this->configchain = $chain;
         return $this->configchain;
+    }
+
+    /**
+     * Build the ordered config chain (ancestors + target context) for any given context.
+     *
+     * @param \core\context $targetcontext The context to resolve settings for.
+     * @return array Ordered list of config maps from highest ancestor to $targetcontext.
+     */
+    private function get_config_chain_for_context(\core\context $targetcontext): array {
+        if ($targetcontext->id === $this->context->id) {
+            return $this->get_config_chain();
+        }
+
+        $contextids = array_merge([$targetcontext->id], $targetcontext->get_parent_context_ids());
+        return $this->load_ordered_configs($contextids);
+    }
+
+    /**
+     * Load and order {filter_config} entries top-down for a bottom-up list of context IDs.
+     *
+     * @param array $contextids Context IDs ordered from most specific to system.
+     * @return array Ordered list of non-empty config maps from highest ancestor down.
+     */
+    private function load_ordered_configs(array $contextids): array {
+        $ids = array_values(array_filter(
+            $contextids,
+            static fn(int $id): bool => $id !== SYSCONTEXTID
+        ));
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        // Order top-down (category -> course -> module) so deeper contexts override higher ones.
+        $ids = array_reverse($ids);
+        $configs = $this->load_parent_configs($ids);
+        $chain = [];
+
+        foreach ($ids as $ctxid) {
+            if (!empty($configs[$ctxid])) {
+                $chain[] = $configs[$ctxid];
+            }
+        }
+
+        return $chain;
     }
 
     /**

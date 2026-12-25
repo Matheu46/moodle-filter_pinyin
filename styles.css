@@ -81,7 +81,6 @@ ruby.filter-pinyin-hover {
 }
 
 ruby.filter-pinyin-hover .filter-pinyin-rb {
-    text-decoration: underline dotted currentcolor;
     text-underline-offset: 2px;
 }
 
@@ -119,8 +118,6 @@ html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-5 {
 /* Floating reader toggle toolbar. */
 .filter-pinyin-toolbar {
     position: fixed;
-    right: 1rem;
-    bottom: 1rem;
     z-index: 1030;
     display: inline-flex;
     align-items: center;
@@ -130,6 +127,32 @@ html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-5 {
     border: 1px solid var(--filter-pinyin-toolbar-border);
     border-radius: 999px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.filter-pinyin-pos-bottom-left {
+    bottom: 1rem;
+    left: 1rem;
+}
+
+.filter-pinyin-pos-bottom-right {
+    bottom: 1rem;
+    right: 1rem;
+}
+
+.filter-pinyin-pos-bottom-center {
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.filter-pinyin-pos-top-left {
+    top: 4.5rem;
+    left: 1rem;
+}
+
+.filter-pinyin-pos-top-right {
+    top: 4.5rem;
+    right: 1rem;
 }
 
 .filter-pinyin-toggle-btn {

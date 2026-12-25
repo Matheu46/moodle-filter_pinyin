@@ -183,4 +183,49 @@ final class text_filter_test extends \advanced_testcase {
         $this->assertSame(1, substr_count($output, '<ruby'));
         $this->assertStringContainsString('再说一次：你好。', $output);
     }
+
+    /**
+     * Test that setup() resolves toggle position and visibility from $page->context cascade
+     * even when first invoked for context_system (e.g. navbar/header filtering).
+     */
+    public function test_setup_uses_page_context_cascade(): void {
+        $this->resetAfterTest(true);
+
+        set_config('showtoggle', 1, 'filter_pinyin');
+        set_config('toggleposition', 'bottom-left', 'filter_pinyin');
+
+        $course = $this->getDataGenerator()->create_course();
+        $forum = $this->getDataGenerator()->create_module('forum', ['course' => $course->id]);
+        $coursecontext = \context_course::instance($course->id);
+        $modulecontext = \context_module::instance($forum->cmid);
+        $systemcontext = \context_system::instance();
+
+        // Course overrides site defaults.
+        filter_set_local_config('pinyin', $coursecontext->id, 'toggleposition', 'top-right');
+        filter_set_local_config('pinyin', $coursecontext->id, 'showtoggle', '0');
+
+        $page = new \moodle_page();
+        $page->set_context($modulecontext);
+
+        // Simulate Moodle invoking setup() first in system context for header/navbar strings.
+        $systemfilter = new text_filter($systemcontext, []);
+        $systemfilter->setup($page, $systemcontext);
+
+        $endcode = $page->requires->get_end_code();
+        $this->assertStringContainsString('filter_pinyin/toggle', $endcode);
+        $this->assertStringContainsString('M.util.js_complete', $endcode);
+        $this->assertStringContainsString('amd.init(false, "top-right")', $endcode);
+
+        // Activity-level config should override the course config on a fresh request/page.
+        filter_set_local_config('pinyin', $modulecontext->id, 'toggleposition', 'bottom-center');
+        filter_set_local_config('pinyin', $modulecontext->id, 'showtoggle', '1');
+        \cache::make_from_params(\cache_store::MODE_REQUEST, 'filter_pinyin', 'parentconfig')->purge();
+
+        $page2 = new \moodle_page();
+        $page2->set_context($modulecontext);
+        $systemfilter->setup($page2, $systemcontext);
+
+        $endcode2 = $page2->requires->get_end_code();
+        $this->assertStringContainsString('amd.init(true, "bottom-center")', $endcode2);
+    }
 }

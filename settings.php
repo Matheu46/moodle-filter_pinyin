@@ -72,6 +72,22 @@ if ($ADMIN->fulltree) {
         1
     ));
 
+    $positionoptions = [
+        'bottom-left' => get_string('toggleposition_bottom_left', 'filter_pinyin'),
+        'bottom-right' => get_string('toggleposition_bottom_right', 'filter_pinyin'),
+        'bottom-center' => get_string('toggleposition_bottom_center', 'filter_pinyin'),
+        'top-left' => get_string('toggleposition_top_left', 'filter_pinyin'),
+        'top-right' => get_string('toggleposition_top_right', 'filter_pinyin'),
+    ];
+
+    $settings->add(new admin_setting_configselect(
+        'filter_pinyin/toggleposition',
+        get_string('toggleposition', 'filter_pinyin'),
+        get_string('toggleposition_desc', 'filter_pinyin'),
+        'bottom-left',
+        $positionoptions
+    ));
+
     $toneoptions = [
         \filter_pinyin\pinyin_converter::COLOR_BOTH => get_string('tonecoloring_both', 'filter_pinyin'),
         \filter_pinyin\pinyin_converter::COLOR_PINYIN => get_string('tonecoloring_pinyin', 'filter_pinyin'),

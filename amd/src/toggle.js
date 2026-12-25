@@ -125,19 +125,29 @@ const createToggleButton = (label, ariaLabel, pressed, onToggle) => {
     return button;
 };
 
+const VALID_POSITIONS = [
+    'bottom-left',
+    'bottom-right',
+    'bottom-center',
+    'top-left',
+    'top-right',
+];
+
 /**
  * Render the floating reader toggle toolbar.
  *
  * @param {boolean} hasColored Whether the page contains tone-colored annotations.
  * @param {boolean} initialPinyin Initial Pinyin visibility.
  * @param {boolean} initialTones Initial tone color visibility.
+ * @param {string} position Toolbar position class suffix.
  * @returns {Promise<void>}
  */
-const renderToolbar = (hasColored, initialPinyin, initialTones) => {
+const renderToolbar = (hasColored, initialPinyin, initialTones, position) => {
     if (document.querySelector(SELECTORS.TOOLBAR)) {
         return Promise.resolve();
     }
 
+    const safePosition = VALID_POSITIONS.includes(position) ? position : 'bottom-left';
     let showPinyin = initialPinyin;
     let showTones = initialTones;
 
@@ -153,7 +163,7 @@ const renderToolbar = (hasColored, initialPinyin, initialTones) => {
         }
 
         const toolbar = document.createElement('div');
-        toolbar.className = 'filter-pinyin-toolbar';
+        toolbar.className = `filter-pinyin-toolbar filter-pinyin-pos-${safePosition}`;
         toolbar.setAttribute('role', 'region');
         toolbar.setAttribute('aria-label', toolbarAria);
         toolbar.setAttribute('data-filter-pinyin-toolbar', '1');
@@ -184,8 +194,9 @@ const renderToolbar = (hasColored, initialPinyin, initialTones) => {
  * Initialize Pinyin reader controls if annotated Chinese text is present on the page.
  *
  * @param {boolean} showToggle Whether to display the floating reader toggle bar.
+ * @param {string} position Corner or edge position for the floating toggle bar.
  */
-export const init = (showToggle = true) => {
+export const init = (showToggle = true, position = 'bottom-left') => {
     if (!document.querySelector(SELECTORS.RUBY)) {
         return;
     }
@@ -203,5 +214,5 @@ export const init = (showToggle = true) => {
     applyState(showPinyin, showTones);
 
     const hasColored = Boolean(document.querySelector(SELECTORS.COLORED));
-    renderToolbar(hasColored, showPinyin, showTones);
+    renderToolbar(hasColored, showPinyin, showTones, position);
 };

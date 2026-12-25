@@ -14,7 +14,7 @@ A Moodle text filter plugin that automatically adds semantic HTML5 `<ruby>` Piny
   - **Always show Pinyin**
   - **Show on hover, keyboard focus, or tap**
   - **Show on first occurrence only** per text block
-- **Reader Toggle Bar**: Optional compact floating toolbar (only rendered on pages containing annotated Chinese text) allowing learners to toggle Pinyin and tone colors on/off, stored in browser `localStorage`.
+- **Reader Toggle Bar**: Optional compact floating toolbar (only rendered on pages containing annotated Chinese text) allowing learners to toggle Pinyin and tone colors on/off, stored in browser `localStorage`. Supports configurable positioning (`bottom-left` by default, `bottom-right`, `bottom-center`, `top-left`, or `top-right`) at site, category, course, or activity level to avoid overlapping theme widgets or floating buttons.
 - **HTML-Safe Processing**: Preserves HTML tags, attributes, `<script>`, `<style>`, `<code>`, `<pre>`, `<textarea>`, and existing `<ruby>` blocks without double annotation.
 - **Privacy-Friendly**: Implements Moodle's `null_provider` — stores no personal data on the server.
 

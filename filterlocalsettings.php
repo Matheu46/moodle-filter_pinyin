@@ -85,6 +85,23 @@ class pinyin_filter_local_settings_form extends filter_local_settings_form {
         );
         $mform->setType('showtoggle', PARAM_ALPHANUM);
 
+        $positionoptions = [
+            '' => get_string('inheritdefault', 'filter_pinyin'),
+            'bottom-left' => get_string('toggleposition_bottom_left', 'filter_pinyin'),
+            'bottom-right' => get_string('toggleposition_bottom_right', 'filter_pinyin'),
+            'bottom-center' => get_string('toggleposition_bottom_center', 'filter_pinyin'),
+            'top-left' => get_string('toggleposition_top_left', 'filter_pinyin'),
+            'top-right' => get_string('toggleposition_top_right', 'filter_pinyin'),
+        ];
+
+        $mform->addElement(
+            'select',
+            'toggleposition',
+            get_string('toggleposition', 'filter_pinyin'),
+            $positionoptions
+        );
+        $mform->setType('toggleposition', PARAM_ALPHANUMEXT);
+
         $toneoptions = [
             '' => get_string('inheritdefault', 'filter_pinyin'),
             \filter_pinyin\pinyin_converter::COLOR_BOTH => get_string('tonecoloring_both', 'filter_pinyin'),
