@@ -98,7 +98,8 @@ final class text_filter_test extends \advanced_testcase {
         set_config('customwordlist', '你好|ni3 hao3', 'filter_pinyin');
 
         $filter = new text_filter(\context_system::instance(), []);
-        $input = '<p title="你好"><code>{你好|ni3 hao3}</code> <ruby>你好<rt>custom</rt></ruby></p>';
+        $input = '<p title="你好"><code>{你好|ni3 hao3}</code> <ruby>你好<rt>custom</rt></ruby>'
+            . ' <code><ruby>你好<rt>x</rt></ruby> 你好</code></p>';
         $output = $filter->filter($input);
 
         $this->assertSame($input, $output);

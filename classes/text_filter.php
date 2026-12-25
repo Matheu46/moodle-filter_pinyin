@@ -36,13 +36,14 @@ namespace filter_pinyin;
  */
 class text_filter extends \core_filters\text_filter {
     /**
-     * Regex matching HTML blocks that must never be modified and standalone HTML tags.
+     * Regex matching protected HTML blocks (with exact closing tag backreference),
+     * standalone HTML tags, or plain text nodes.
      *
      * Skips <script>, <style>, <code>, <pre>, <textarea>, and existing <ruby> blocks,
      * as well as any individual HTML tag so attributes are never altered.
      */
     private const HTML_TOKEN_PATTERN =
-        '/(<(?:script|style|code|pre|textarea|ruby)\b[^>]*>.*?<\/(?:script|style|code|pre|textarea|ruby)>|<[^>]+>)/is';
+        '/<(script|style|code|pre|textarea|ruby)\b[^>]*>.*?<\/\1>|<[^>]+>|([^<]+)/is';
 
     /** @var string Inline markup pattern: {hanzi|pinyin}. */
     private const INLINE_PATTERN = '/\{([^{}|]+)\|([^{}|]+)\}/u';
@@ -207,25 +208,16 @@ class text_filter extends \core_filters\text_filter {
      * @return string Transformed HTML string.
      */
     private function transform_text_nodes(string $html, callable $callback): string {
-        $tokens = preg_split(self::HTML_TOKEN_PATTERN, $html, -1, PREG_SPLIT_DELIM_CAPTURE);
-        if ($tokens === false) {
-            return $html;
-        }
-
-        $result = '';
-        foreach ($tokens as $index => $token) {
-            if ($token === '') {
-                continue;
-            }
-            // Odd indices are captured HTML tags or protected blocks; even indices are text nodes.
-            if (($index % 2) === 1) {
-                $result .= $token;
-            } else {
-                $result .= $callback($token);
-            }
-        }
-
-        return $result;
+        return preg_replace_callback(
+            self::HTML_TOKEN_PATTERN,
+            static function (array $matches) use ($callback): string {
+                if (isset($matches[2]) && $matches[2] !== '') {
+                    return $callback($matches[2]);
+                }
+                return $matches[0];
+            },
+            $html
+        ) ?? $html;
     }
 
     /**
