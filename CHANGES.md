@@ -1,5 +1,14 @@
 # Moodle plugin: filter_pinyin
 
+## v1.1.0 (2026-12-26)
+
+### Dictionary Improvements
+- Resolved primary readings for single-character heteronyms (多音字) using Unicode Unihan `kMandarin` data from `mozillazg/pinyin-data` (MIT License), improving 310 common readings (e.g., `说` → `shuō`, `行` → `xíng`, `重` → `zhòng`, `看` → `kàn`, `着` → `zhe`).
+- Normalized capitalization on 193 single-character entries that were previously capitalized due to surname entries (e.g., `Lè` → `lè`, `Zhōng` → `zhōng`).
+- Stored alternate heteronym readings as an optional 3rd element in `data/dictionary.json` (502 polyphonic entries, 18,104 total entries) for companion tools such as `tiny_pinyin`.
+- Bumped application cache key from `dict_v1` to `dict_v2` for automatic cache invalidation on upgrade.
+- Updated `thirdpartylibs.xml` and `README.md` with `mozillazg/pinyin-data` attribution.
+
 ## v1.0.0 (2026-12-25)
 
 Initial public release for the Moodle Plugins Directory.
