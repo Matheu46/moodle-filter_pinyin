@@ -18,6 +18,10 @@ A Moodle text filter plugin that automatically adds semantic HTML5 `<ruby>` Piny
 - **HTML-Safe Processing**: Preserves HTML tags, attributes, `<script>`, `<style>`, `<code>`, `<pre>`, `<textarea>`, and existing `<ruby>` blocks without double annotation.
 - **Privacy-Friendly**: Implements Moodle's `null_provider` — stores no personal data on the server.
 
+## Companion Plugin
+
+For easier authoring in Moodle's TinyMCE editor (visual modal, live tone-colored preview, reverse Pinyin → Hanzi lookup, and word list extraction), install the companion plugin [tiny_pinyin](https://github.com/Matheu46/moodle-tiny_pinyin).
+
 ## Requirements
 
 - Moodle 4.5 or later (tested on Moodle 5.x)
