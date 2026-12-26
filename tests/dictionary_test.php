@@ -46,6 +46,10 @@ final class dictionary_test extends \advanced_testcase {
         $this->assertArrayHasKey('學習', $data['entries']);
         $this->assertArrayHasKey('阿拉伯语', $data['entries']);
         $this->assertArrayHasKey('阿拉伯語', $data['entries']);
+        // Primary readings for common heteronyms follow Unihan kMandarin.
+        $this->assertSame('shuō', $data['entries']['说'][0]);
+        $this->assertSame('xíng', $data['entries']['行'][0]);
+        $this->assertSame('kàn', $data['entries']['看'][0]);
     }
 
     /**
@@ -90,14 +94,14 @@ final class dictionary_test extends \advanced_testcase {
 
         $filter = new text_filter(\context_system::instance(), [
             'dictionarymode' => dictionary::MODE_ALL,
-            'customwordlist' => '行|xing2',
+            'customwordlist' => '行|hang2',
         ]);
 
-        // Dictionary defaults "行" to "háng", custom wordlist overrides to "xíng", inline overrides to "xìng".
+        // Dictionary defaults "行" to "xíng", custom wordlist overrides to "háng", inline overrides to "xìng".
         $output = $filter->filter('<p>行 {行|xing4}</p>');
-        $this->assertStringContainsString('>xíng</rt>', $output);
+        $this->assertStringContainsString('>háng</rt>', $output);
         $this->assertStringContainsString('>xìng</rt>', $output);
-        $this->assertStringNotContainsString('>háng</rt>', $output);
+        $this->assertStringNotContainsString('>xíng</rt>', $output);
     }
 
     /**

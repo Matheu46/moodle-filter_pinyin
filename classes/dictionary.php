@@ -101,7 +101,7 @@ class dictionary {
         }
 
         $cache = \cache::make('filter_pinyin', 'dictionary');
-        $cached = $cache->get('dict_v1');
+        $cached = $cache->get('dict_v2');
         if (is_array($cached) && isset($cached['maxlen'], $cached['entries'])) {
             self::$data = $cached;
             return self::$data;
@@ -124,7 +124,7 @@ class dictionary {
             'maxlen' => (int) $decoded['maxlen'],
             'entries' => $decoded['entries'],
         ];
-        $cache->set('dict_v1', self::$data);
+        $cache->set('dict_v2', self::$data);
 
         return self::$data;
     }

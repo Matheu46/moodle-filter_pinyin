@@ -8,4 +8,12 @@
         <licenseversion></licenseversion>
         <repository>https://github.com/drkameleon/complete-hsk-vocabulary</repository>
     </library>
+    <library>
+        <location>data/dictionary.json</location>
+        <name>pinyin-data (Unihan kMandarin)</name>
+        <version>2025</version>
+        <license>MIT</license>
+        <licenseversion></licenseversion>
+        <repository>https://github.com/mozillazg/pinyin-data</repository>
+    </library>
 </libraries>

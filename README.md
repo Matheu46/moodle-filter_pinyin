@@ -4,7 +4,7 @@ A Moodle text filter plugin that automatically adds semantic HTML5 `<ruby>` Piny
 
 ## Features
 
-- **Automatic Offline HSK Dictionary**: Includes 18,091 Simplified and Traditional entries (HSK 1–7+) with fast longest-match segmentation and Moodle MUC application caching — no external API required.
+- **Automatic Offline HSK Dictionary**: Includes 18,155 Simplified and Traditional entries (HSK 1–7+) with fast longest-match segmentation and Moodle MUC application caching — no external API required.
 - **HSK Level Filtering**: Annotate all dictionary words (HSK 1+) or progressively hide Pinyin for lower HSK levels (e.g., annotate HSK 3+ or HSK 4+ only) as learners advance.
 - **Inline Markup**: Explicit `{汉字|pinyin}` syntax supporting both tone-marked (`{你好|nǐ hǎo}`) and numbered Pinyin (`{你好|ni3 hao3}`, `{中国|zhong1guo2}`, `{绿|lv4}`, `{女|nu:3}`, `{吗|ma5}`).
 - **Custom Word Lists with Cascading Inheritance**: Define custom `汉字|pinyin` or `汉字=pinyin` lists at site, category, course, or activity level. Deeper contexts automatically inherit and override parent contexts:
@@ -76,7 +76,7 @@ This plugin does not store any personal data in Moodle. Learner display preferen
 
 The design of this plugin — including inline `{base|reading}` markup, context-specific custom word lists, and learner-focused reading controls — was inspired by [moodle-filter_ruby](https://github.com/adamjenkins/moodle-filter_ruby) by Adam Jenkins (for Japanese furigana).
 
-The bundled offline dictionary (`data/dictionary.json`) is compiled from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT License), declared in `thirdpartylibs.xml`.
+The bundled offline dictionary (`data/dictionary.json`) is compiled from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT License) with primary single-character readings resolved via [pinyin-data](https://github.com/mozillazg/pinyin-data) (`kMandarin`, MIT License / Unicode Unihan), both declared in `thirdpartylibs.xml`.
 
 ## License
 
