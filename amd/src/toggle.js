@@ -38,7 +38,8 @@ const STORAGE_KEYS = {
 const STATE_CLASSES = {
     HIDE_RT: 'filter-pinyin-hide-rt',
     HIDE_TONES: 'filter-pinyin-hide-tones',
-    REVEALED: 'is-revealed',
+    HOVER_JS: 'filter-pinyin-hover-js',
+    TOOLTIP_VISIBLE: 'is-visible',
 };
 
 /**
@@ -89,16 +90,134 @@ const applyState = (showPinyin, showTones) => {
 };
 
 /**
- * Enable tap-to-reveal on hover-mode ruby elements for touch and keyboard users.
+ * Create and manage a single viewport-safe fixed tooltip for hover-mode ruby elements.
+ *
+ * Rendering the tooltip on document.body with position: fixed prevents clipping inside
+ * Moodle containers with overflow: hidden/auto (such as single-line forum posts).
  */
-const bindHoverReveal = () => {
+const bindHoverTooltip = () => {
+    document.documentElement.classList.add(STATE_CLASSES.HOVER_JS);
+
+    const tooltip = document.createElement('div');
+    tooltip.className = 'filter-pinyin-tooltip';
+    tooltip.setAttribute('role', 'tooltip');
+    tooltip.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(tooltip);
+
+    let activeRuby = null;
+    let pinnedRuby = null;
+
+    const hideTooltip = () => {
+        activeRuby = null;
+        tooltip.classList.remove(STATE_CLASSES.TOOLTIP_VISIBLE);
+        tooltip.setAttribute('aria-hidden', 'true');
+    };
+
+    const showTooltip = (ruby) => {
+        if (document.documentElement.classList.contains(STATE_CLASSES.HIDE_RT)) {
+            hideTooltip();
+            return;
+        }
+        const rt = ruby.querySelector('rt');
+        if (!rt) {
+            return;
+        }
+
+        activeRuby = ruby;
+        tooltip.textContent = '';
+        const content = document.createElement('span');
+        // Preserve tone class when set directly on <rt> (single-character words).
+        rt.classList.forEach((cls) => {
+            if (cls.startsWith('filter-pinyin-tone-')) {
+                content.classList.add(cls);
+            }
+        });
+        rt.childNodes.forEach((node) => {
+            content.appendChild(node.cloneNode(true));
+        });
+        tooltip.appendChild(content);
+
+        // Position off-screen first to measure exact rendered dimensions.
+        tooltip.style.top = '0px';
+        tooltip.style.left = '0px';
+        tooltip.classList.add(STATE_CLASSES.TOOLTIP_VISIBLE);
+        tooltip.setAttribute('aria-hidden', 'false');
+
+        const rect = ruby.getBoundingClientRect();
+        const tipRect = tooltip.getBoundingClientRect();
+        const margin = 8;
+        const gap = 6;
+
+        let top = rect.top - tipRect.height - gap;
+        if (top < margin) {
+            top = rect.bottom + gap;
+        }
+
+        let left = rect.left + (rect.width / 2) - (tipRect.width / 2);
+        const maxLeft = Math.max(margin, window.innerWidth - tipRect.width - margin);
+        left = Math.min(Math.max(margin, left), maxLeft);
+
+        tooltip.style.top = `${Math.round(top)}px`;
+        tooltip.style.left = `${Math.round(left)}px`;
+    };
+
+    document.addEventListener('mouseover', (event) => {
+        const ruby = event.target.closest(SELECTORS.HOVER);
+        if (ruby && ruby !== activeRuby) {
+            showTooltip(ruby);
+        }
+    });
+
+    document.addEventListener('mouseout', (event) => {
+        if (!activeRuby || activeRuby === pinnedRuby) {
+            return;
+        }
+        const related = event.relatedTarget;
+        if (related && activeRuby.contains(related)) {
+            return;
+        }
+        if (event.target.closest(SELECTORS.HOVER) === activeRuby) {
+            hideTooltip();
+        }
+    });
+
+    document.addEventListener('focusin', (event) => {
+        const ruby = event.target.closest(SELECTORS.HOVER);
+        if (ruby) {
+            showTooltip(ruby);
+        }
+    });
+
+    document.addEventListener('focusout', (event) => {
+        if (event.target.closest(SELECTORS.HOVER) === activeRuby && activeRuby !== pinnedRuby) {
+            hideTooltip();
+        }
+    });
+
     document.addEventListener('click', (event) => {
         const ruby = event.target.closest(SELECTORS.HOVER);
         if (!ruby) {
+            if (pinnedRuby) {
+                pinnedRuby = null;
+                hideTooltip();
+            }
             return;
         }
-        ruby.classList.toggle(STATE_CLASSES.REVEALED);
+        if (pinnedRuby === ruby) {
+            pinnedRuby = null;
+            hideTooltip();
+        } else {
+            pinnedRuby = ruby;
+            showTooltip(ruby);
+        }
     });
+
+    window.addEventListener('scroll', () => {
+        if (activeRuby) {
+            pinnedRuby = null;
+            hideTooltip();
+        }
+    }, {passive: true});
 };
 
 /**
@@ -202,7 +321,7 @@ export const init = (showToggle = true, position = 'bottom-left') => {
     }
 
     if (document.querySelector(SELECTORS.HOVER)) {
-        bindHoverReveal();
+        bindHoverTooltip();
     }
 
     if (!showToggle) {
