@@ -74,10 +74,17 @@ ruby.filter-pinyin .filter-pinyin-rt {
     color: var(--filter-pinyin-tone-5);
 }
 
-/* Hover / focus / tap display mode. */
+/* Hover / focus / tap display mode: compact Hanzi with floating Pinyin tooltip. */
 ruby.filter-pinyin-hover {
+    position: relative;
+    display: inline-block;
+    vertical-align: baseline;
     cursor: help;
     border-radius: 2px;
+}
+
+ruby.filter-pinyin-hover rp {
+    display: none;
 }
 
 ruby.filter-pinyin-hover .filter-pinyin-rb {
@@ -85,8 +92,24 @@ ruby.filter-pinyin-hover .filter-pinyin-rb {
 }
 
 ruby.filter-pinyin-hover .filter-pinyin-rt {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    z-index: 20;
+    transform: translateX(-50%);
+    margin-bottom: 0.15em;
+    padding: 0.1em 0.35em;
+    white-space: nowrap;
+    font-size: 0.72em;
+    line-height: 1.2;
+    background-color: var(--filter-pinyin-toolbar-bg);
+    border: 1px solid var(--filter-pinyin-toolbar-border);
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    pointer-events: none;
     opacity: 0;
-    transition: opacity 0.15s ease-in-out;
+    visibility: hidden;
+    transition: opacity 0.15s ease-in-out, visibility 0.15s ease-in-out;
 }
 
 ruby.filter-pinyin-hover:hover .filter-pinyin-rt,
@@ -94,6 +117,7 @@ ruby.filter-pinyin-hover:focus .filter-pinyin-rt,
 ruby.filter-pinyin-hover:focus-within .filter-pinyin-rt,
 ruby.filter-pinyin-hover.is-revealed .filter-pinyin-rt {
     opacity: 1;
+    visibility: visible;
 }
 
 ruby.filter-pinyin-hover:focus-visible {
@@ -101,17 +125,62 @@ ruby.filter-pinyin-hover:focus-visible {
     outline-offset: 2px;
 }
 
-/* Reader toggle states applied on documentElement. */
-html.filter-pinyin-hide-rt ruby.filter-pinyin .filter-pinyin-rt {
-    visibility: hidden;
+/* When JS fixed tooltip is active, hide the inline <rt> so it is never clipped or duplicated. */
+html.filter-pinyin-hover-js ruby.filter-pinyin-hover .filter-pinyin-rt {
+    display: none;
+}
+
+.filter-pinyin-tooltip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1050;
+    padding: 0.15rem 0.45rem;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--filter-pinyin-toolbar-text);
+    background-color: var(--filter-pinyin-toolbar-bg);
+    border: 1px solid var(--filter-pinyin-toolbar-border);
+    border-radius: 0.25rem;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    pointer-events: none;
     opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.12s ease-in-out, visibility 0.12s ease-in-out;
+}
+
+.filter-pinyin-tooltip.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Reader toggle states applied on documentElement. */
+html.filter-pinyin-hide-rt ruby.filter-pinyin {
+    display: inline;
+}
+
+html.filter-pinyin-hide-rt ruby.filter-pinyin rp,
+html.filter-pinyin-hide-rt ruby.filter-pinyin .filter-pinyin-rt,
+html.filter-pinyin-hide-rt .filter-pinyin-tooltip {
+    display: none;
+}
+
+html.filter-pinyin-hide-rt ruby.filter-pinyin-hover .filter-pinyin-rb {
+    text-decoration: none;
 }
 
 html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-1,
 html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-2,
 html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-3,
 html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-4,
-html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-5 {
+html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-5,
+html.filter-pinyin-hide-tones .filter-pinyin-tooltip .filter-pinyin-tone-1,
+html.filter-pinyin-hide-tones .filter-pinyin-tooltip .filter-pinyin-tone-2,
+html.filter-pinyin-hide-tones .filter-pinyin-tooltip .filter-pinyin-tone-3,
+html.filter-pinyin-hide-tones .filter-pinyin-tooltip .filter-pinyin-tone-4,
+html.filter-pinyin-hide-tones .filter-pinyin-tooltip .filter-pinyin-tone-5 {
     color: inherit;
 }
 
@@ -181,6 +250,7 @@ html.filter-pinyin-hide-tones ruby.filter-pinyin .filter-pinyin-tone-5 {
 
 @media (prefers-reduced-motion: reduce) {
     ruby.filter-pinyin-hover .filter-pinyin-rt,
+    .filter-pinyin-tooltip,
     .filter-pinyin-toggle-btn {
         transition: none;
     }

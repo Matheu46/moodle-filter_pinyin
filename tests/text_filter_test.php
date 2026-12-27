@@ -166,6 +166,9 @@ final class text_filter_test extends \advanced_testcase {
         $this->assertStringContainsString('class="filter-pinyin filter-pinyin-hover"', $output);
         $this->assertStringContainsString('data-filter-pinyin-hover="1"', $output);
         $this->assertStringContainsString('tabindex="0"', $output);
+        // Hover mode emits a single <rt> per word so the floating tooltip does not stack syllables.
+        $this->assertSame(1, substr_count($output, '<rt '));
+        $this->assertStringContainsString('>nǐ</span> <span class="filter-pinyin-tone-3">hǎo</span></rt>', $output);
     }
 
     /**

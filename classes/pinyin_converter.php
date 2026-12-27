@@ -186,20 +186,43 @@ class pinyin_converter {
 
         $colorhanzi = ($tonecoloring === self::COLOR_BOTH);
         $colorpinyin = ($tonecoloring === self::COLOR_BOTH || $tonecoloring === self::COLOR_PINYIN);
+        $ishover = ($displaymode === self::DISPLAY_HOVER);
 
         $inner = '';
         if (count($chars) === count($syllables)) {
-            foreach ($chars as $index => $char) {
-                $syllable = $syllables[$index];
-                $toneclass = 'filter-pinyin-tone-' . $syllable['tone'];
+            if ($ishover) {
+                // In hover mode, render a single <rt> per word so the floating tooltip never stacks syllables.
+                $rbhtml = '';
+                $rtparts = [];
+                foreach ($chars as $index => $char) {
+                    $syllable = $syllables[$index];
+                    $toneclass = 'filter-pinyin-tone-' . $syllable['tone'];
+                    $rbclass = 'filter-pinyin-rb' . ($colorhanzi ? ' ' . $toneclass : '');
+                    $rbhtml .= '<span class="' . $rbclass . '">' . s($char) . '</span>';
 
-                $rbclass = 'filter-pinyin-rb' . ($colorhanzi ? ' ' . $toneclass : '');
-                $rtclass = 'filter-pinyin-rt' . ($colorpinyin ? ' ' . $toneclass : '');
-
-                $inner .= '<span class="' . $rbclass . '">' . s($char) . '</span>'
+                    if ($colorpinyin) {
+                        $rtparts[] = '<span class="' . $toneclass . '">' . s($syllable['text']) . '</span>';
+                    } else {
+                        $rtparts[] = s($syllable['text']);
+                    }
+                }
+                $inner = $rbhtml
                     . '<rp>(</rp>'
-                    . '<rt class="' . $rtclass . '">' . s($syllable['text']) . '</rt>'
+                    . '<rt class="filter-pinyin-rt">' . implode(' ', $rtparts) . '</rt>'
                     . '<rp>)</rp>';
+            } else {
+                foreach ($chars as $index => $char) {
+                    $syllable = $syllables[$index];
+                    $toneclass = 'filter-pinyin-tone-' . $syllable['tone'];
+
+                    $rbclass = 'filter-pinyin-rb' . ($colorhanzi ? ' ' . $toneclass : '');
+                    $rtclass = 'filter-pinyin-rt' . ($colorpinyin ? ' ' . $toneclass : '');
+
+                    $inner .= '<span class="' . $rbclass . '">' . s($char) . '</span>'
+                        . '<rp>(</rp>'
+                        . '<rt class="' . $rtclass . '">' . s($syllable['text']) . '</rt>'
+                        . '<rp>)</rp>';
+                }
             }
         } else if (count($syllables) === 1) {
             $syllable = $syllables[0];
@@ -229,7 +252,6 @@ class pinyin_converter {
                 . '<rp>)</rp>';
         }
 
-        $ishover = ($displaymode === self::DISPLAY_HOVER);
         $rubyclass = 'filter-pinyin' . ($ishover ? ' filter-pinyin-hover' : '');
         $attrs = ' class="' . $rubyclass . '" lang="zh" data-filter-pinyin="1"';
         if ($colorhanzi || $colorpinyin) {
